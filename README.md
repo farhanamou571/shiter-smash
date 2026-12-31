@@ -7,6 +7,8 @@ Built for the **Ultimate AI Game Hackathon** by Starfield Labs.
 - **Play it:** https://farhanamou571.github.io/shiter-smash/
 - **Video:** YOUTUBE_LINK
 
+![Shiter Smash cover](docs/cover.png)
+
 ![Mirpur lane](docs/screenshot-lane.png)
 
 ## How to run
@@ -71,7 +73,8 @@ The rivals are not scripted. Each time the shuttle comes over, a rival **runs th
 
 1. **Rallies never ended.** In the first build an average rally was 50 shots, because every rival reached every shuttle. We added the pressure model above and a chance to miss fast shots. Average rallies dropped to 5 to 11 shots.
 2. **Rival mistakes did not cost points.** Random errors usually still landed in the court. Mistakes now aim long past the baseline or low into the net.
-3. **A clear difficulty curve.** With the same bot on the player side, it beat Rafi in every match, won 2 of 3 against Kamal Mama, and lost all 3 against Shathi Apa (one of them 14-15).
+3. **Deep clears fell short.** A physics check showed that with real shuttle drag, a clear launched at 48° stopped near mid-court even at full speed, and flew up to 8 m high, off the top of the screen. Real players clear flatter, so the solver now starts at 44° and lowers the angle until the shot reaches the back line (about 35° at 44 m/s, peaking near 6 m). A small marker shows the shuttle's height if it ever leaves the screen.
+4. **A clear difficulty curve.** After these fixes, with the same bot on the player side: it beat Rafi 11-2 and 11-2, beat Kamal Mama 11-9 and 11-7, and lost to Shathi Apa 4-11 and 0-11. Average rallies were 4.5 to 9.7 shots, with no console errors.
 
 ### What was reused
 
@@ -83,7 +86,7 @@ Nothing from other games, and no engines or libraries. The only outside resource
 - **Units are metres.** The court is a real singles court: 13.4 m long, net at 1.55 m, short service line at 1.98 m.
 - **Shuttle physics:** gravity plus quadratic drag on the velocity relative to the air, `a = g − k·|v − w|·(v − w)`. With `k = 0.205` the terminal speed is about 6.9 m/s, close to a real feather shuttle, so the shuttle slows down hard and falls steeply, the way a real one does. Wind `w` enters the same formula.
 - **Fixed timestep** of 1/120 s, so the game and every prediction use exactly the same steps.
-- **Shot solver:** for each shot the game knows where it wants the shuttle to land. It uses bisection on launch speed (clears, lifts, drops) or launch angle (smashes, drives), simulating each candidate flight, and checks that the shuttle clears the net. A shot that cannot clear falls back to a safer type.
+- **Shot solver:** for each shot the game knows where it wants the shuttle to land. It uses bisection on launch speed (clears, lifts, drops, with the angle lowered step by step for high shots until they reach) or launch angle (smashes, drives), simulating each candidate flight, and checks that the shuttle clears the net. A shot that cannot clear falls back to a safer type.
 - **Static layer:** buildings, sky, court and props are drawn once per venue to an offscreen canvas. Each frame adds lights, players, net, shuttle and particles.
 
 ```

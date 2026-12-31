@@ -184,8 +184,10 @@ function solveShot(kind, x, y, dir, dist, wind, power) {
     if (s) s.kind = 'drop';
   }
   if (kind === 'clear' || kind === 'lift' || kind === 'serveH') {
-    const ang = kind === 'lift' ? 62 : kind === 'serveH' ? 64 : 48;
-    s = bySpeed(x, y, dir, ang * D2R, dist, wind); s.kind = kind === 'serveH' ? 'serve' : kind;
+    // Heavy drag means steep shots fall short. Start high and lower the angle until the shot reaches its target.
+    const top = kind === 'lift' ? 56 : kind === 'serveH' ? 58 : 44;
+    for (let a = top; a >= 26; a -= 3) { s = bySpeed(x, y, dir, a * D2R, dist, wind); if (s.d > dist - 0.25 && Math.hypot(s.vx, s.vy) < 46) break; }
+    s.kind = kind === 'serveH' ? 'serve' : kind;
   }
   if (kind === 'serveS') { for (let a = 18; a <= 60; a += 6) { s = bySpeed(x, y, dir, a * D2R, dist, wind); if (netOK(s)) break; } s.kind = 'serve'; }
   return s;
@@ -702,6 +704,8 @@ function roundRect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcT
 
 function drawShuttle() {
   const x = X(sh.x), y = Y(sh.y);
+  if (y < 4) { const h = (sh.y).toFixed(1); cx.fillStyle = 'rgba(255,194,90,.9)'; cx.beginPath(); cx.moveTo(x, 6); cx.lineTo(x - 9, 20); cx.lineTo(x + 9, 20); cx.fill();
+    cx.font = "700 12px 'Hind Siliguri',sans-serif"; cx.textAlign = 'center'; cx.fillText(h + ' m', x, 34); }
   // ground shadow
   if (sh.y > 0.02) { cx.fillStyle = `rgba(0,0,0,${0.35 - Math.min(0.25, sh.y * 0.04)})`; cx.beginPath(); cx.ellipse(x, OY + 2, SC * 0.12, SC * 0.04, 0, 0, 7); cx.fill(); }
   // trail
